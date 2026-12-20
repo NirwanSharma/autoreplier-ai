@@ -1,23 +1,41 @@
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 
-function getDb() {
-  if (!admin.apps.length) {
-    let rawKey = (process.env.FIREBASE_PRIVATE_KEY || "").trim();
-    if (rawKey.startsWith('"') && rawKey.endsWith('"')) {
-      rawKey = rawKey.slice(1, -1);
-    }
-    rawKey = rawKey.replace(/\\n/g, "\n");
+let dbInstance = null;
 
-    admin.initializeApp({
-      credential: admin.credential.cert({
+function getDb() {
+  if (dbInstance) return dbInstance;
+
+  if (!admin.apps.length) {
+    let certConfig;
+
+    if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+      certConfig = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT.trim());
+    } else {
+      let rawKey = (process.env.FIREBASE_PRIVATE_KEY || "").trim();
+      if (rawKey.startsWith('"') && rawKey.endsWith('"')) {
+        rawKey = rawKey.slice(1, -1);
+      }
+      rawKey = rawKey.replace(/\\n/g, "\n");
+      certConfig = {
         projectId: (process.env.FIREBASE_PROJECT_ID || "").trim(),
         clientEmail: (process.env.FIREBASE_CLIENT_EMAIL || "").trim(),
         privateKey: rawKey,
-      }),
+      };
+    }
+
+    admin.initializeApp({
+      credential: admin.credential.cert(certConfig),
     });
   }
-  return admin.firestore();
+
+  dbInstance = admin.firestore();
+  try {
+    dbInstance.settings({ preferRest: true });
+  } catch (e) {
+    // Already initialized on warm container
+  }
+  return dbInstance;
 }
 
 function signSession(channelId) {
