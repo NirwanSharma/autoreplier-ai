@@ -2379,6 +2379,25 @@
 
         // 2. Real Stats & Credits
         document.getElementById('kpiTotal').textContent = AppState.totalReplies.toLocaleString();
+                // Real Time Saved calculation (~2 mins saved per reply)
+        const kpiCards = document.querySelectorAll('#pane-stats .kpi-card');
+        if (kpiCards[0]) {
+          const sub0 = kpiCards[0].querySelector('.kpi-sub-green');
+          if (sub0) sub0.textContent = AppState.totalReplies > 0 ? '● Live & synced 24/7' : 'Waiting for new comments';
+        }
+        if (kpiCards[1]) {
+          const minsSaved = AppState.totalReplies * 2;
+          const timeText = minsSaved >= 60
+            ? `${(minsSaved / 60).toFixed(1)} <small>hrs</small>`
+            : `${minsSaved} <small>mins</small>`;
+          const top1 = kpiCards[1].querySelector('.kpi-top');
+          const num1 = kpiCards[1].querySelector('.kpi-num');
+          const sub1 = kpiCards[1].querySelector('.kpi-sub-muted');
+          if (top1) top1.textContent = '⏱️ Total Time Saved';
+          if (num1) num1.innerHTML = timeText;
+          if (sub1) sub1.textContent = '~2 mins saved per reply';
+        }
+
         document.getElementById('kpiCredits').textContent = AppState.credits;
         const maxEl = document.querySelector('#pane-stats .kpi-card:last-child .kpi-num small');
         if (maxEl) maxEl.textContent = '/ ' + AppState.maxCredits;
