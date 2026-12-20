@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from datetime import datetime, timezone
 
@@ -9,10 +10,9 @@ from firebase_admin import credentials, firestore
 from google import genai
 from google.genai import types
 
-GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
-GOOGLE_CLIENT_SECRET = os.environ["GOOGLE_CLIENT_SECRET"]
-GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"].strip()
+GOOGLE_CLIENT_SECRET = os.environ["GOOGLE_CLIENT_SECRET"].strip()
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
 
 TONE_MAP = {
     "friendly": "Warm, friendly, appreciative, natural with 1 light emoji",
@@ -24,16 +24,49 @@ TONE_MAP = {
 
 
 def init_db():
-    cred = credentials.Certificate({
-        "type": "service_account",
-        "project_id": os.environ["FIREBASE_PROJECT_ID"],
-        "client_email": os.environ["FIREBASE_CLIENT_EMAIL"],
-        "private_key": os.environ["FIREBASE_PRIVATE_KEY"].replace("\\n", "\n"),
-        "token_uri": "https://oauth2.googleapis.com/token",
-    })
     if not firebase_admin._apps:
-        firebase_admin.initialize_app(cred)
+        sa_json = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
+        if sa_json:
+            cred_dict = json.loads(sa_json)
+        else:
+            cred_dict = {
+                "type": "service_account",
+                "project_id": os.environ["FIREBASE_PROJECT_ID"].strip(),
+                "client_email": os.environ["FIREBASE_CLIENT_EMAIL"].strip(),
+                "private_key": os.environ["FIREBASE_PRIVATE_KEY"].replace("\\n", "\n"),
+                "token_uri": "https://oauth2.googleapis.com/token",
+            }
+        firebase_admin.initialize_app(credentials.Certificate(cred_dict))
     return firestore.client()
+
+
+def pick_gemini_models(client):
+    preferred = []
+    env_model = os.environ.get("GEMINI_MODEL", "").strip()
+    if env_model:
+        preferred.append(env_model)
+
+    # Auto-discover active Flash models available on your API key
+    try:
+        discovered = []
+        for m in client.models.list():
+            name = (getattr(m, "name", "") or "").replace("models/", "")
+            actions = getattr(m, "supported_actions", None) or []
+            if "flash" in name.lower() and "image" not in name.lower() and "audio" not in name.lower():
+                if not actions or "generateContent" in actions:
+                    discovered.append(name)
+        # Prefer newer/lite flash models first
+        discovered.sort(reverse=True)
+        for d in discovered:
+            if d not in preferred:
+                preferred.append(d)
+    except Exception:
+        pass
+
+    for fallback in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]:
+        if fallback not in preferred:
+            preferred.append(fallback)
+    return preferred[:5]
 
 
 def get_access_token(refresh_token: str):
@@ -78,11 +111,9 @@ def fetch_unreplied_comments(access_token: str, channel_id: str, replied_ids: se
         snippet = top.get("snippet", {})
         author_cid = snippet.get("authorChannelId", {}).get("value", "")
 
-        # Skip own comments or cached replied IDs
         if not comment_id or author_cid == channel_id or comment_id in replied_ids:
             continue
 
-        # Skip if creator already replied directly on YouTube
         existing_replies = item.get("replies", {}).get("comments", [])
         already_replied = any(
             r.get("snippet", {}).get("authorChannelId", {}).get("value") == channel_id
@@ -102,7 +133,24 @@ def fetch_unreplied_comments(access_token: str, channel_id: str, replied_ids: se
     return pending
 
 
-def generate_batch_replies(client, comments, tone_key, custom_instructions, spam_filter):
+def parse_json_array(raw_text: str):
+    cleaned = (raw_text or "").strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        data = json.loads(cleaned)
+        return data if isinstance(data, list) else []
+    except Exception:
+        match = re.search(r"\[.*\]", cleaned, re.S)
+        if match:
+            try:
+                return json.loads(match.group(0))
+            except Exception:
+                return []
+        return []
+
+
+def generate_batch_replies(client, models_list, comments, tone_key, custom_instructions, spam_filter):
     tone_desc = TONE_MAP.get(tone_key, TONE_MAP["friendly"])
     prompt = f"""
 You are replying to YouTube comments as the channel creator.
@@ -120,15 +168,21 @@ Rules:
 Comments:
 {json.dumps(comments, ensure_ascii=False)}
 """
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json"),
-    )
-    try:
-        return json.loads(response.text)
-    except Exception:
-        return []
+    for model_name in models_list:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+            parsed = parse_json_array(response.text)
+            if parsed:
+                print(f"AI generated {len(parsed)} replies using {model_name}")
+                return parsed
+        except Exception as e:
+            print(f"Model {model_name} skipped: {type(e).__name__}")
+            continue
+    return []
 
 
 def post_youtube_reply(access_token: str, parent_id: str, reply_text: str) -> bool:
@@ -141,12 +195,16 @@ def post_youtube_reply(access_token: str, parent_id: str, reply_text: str) -> bo
         json={"snippet": {"parentId": parent_id, "textOriginal": reply_text}},
         timeout=20,
     )
-    return res.status_code in (200, 201)
+    if res.status_code not in (200, 201):
+        print(f"Reply post failed: HTTP {res.status_code}")
+        return False
+    return True
 
 
 def run():
     db = init_db()
     ai_client = genai.Client(api_key=GEMINI_API_KEY)
+    models_list = pick_gemini_models(ai_client)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     users_query = db.collection("users").where("bot_active", "==", True).stream()
@@ -159,31 +217,34 @@ def run():
         daily_used = int(user.get("daily_used", 0))
         last_reset = user.get("last_reset_date", "")
 
-        # Reset daily counter on a new day
         if last_reset != today:
             daily_used = 0
             doc.reference.update({"daily_used": 0, "last_reset_date": today})
 
         remaining_today = min(credits, daily_limit - daily_used, 15)
         if remaining_today <= 0:
+            print(f"Channel {channel_id[:6]}***: no credits or daily cap reached.")
             continue
 
         refresh_token = user.get("refresh_token")
         if not refresh_token:
+            print(f"Channel {channel_id[:6]}***: missing refresh_token.")
             continue
 
         access_token = get_access_token(refresh_token)
         if not access_token:
-            print(f"Token refresh failed for {channel_id[:6]}***")
+            print(f"Channel {channel_id[:6]}***: token refresh failed.")
             continue
 
         replied_list = list(user.get("replied_comment_ids", []))
         pending = fetch_unreplied_comments(access_token, channel_id, set(replied_list), remaining_today)
         if not pending:
+            print(f"Channel {channel_id[:6]}***: no new unreplied comments.")
             continue
 
         ai_results = generate_batch_replies(
             ai_client,
+            models_list,
             pending,
             user.get("reply_tone", "friendly"),
             user.get("special_instructions", ""),
@@ -227,7 +288,6 @@ def run():
                 if user.get("smart_delay", True):
                     time.sleep(5)
 
-        # Keep rolling cache small (max 100 IDs) and latest 10 live feed items
         doc.reference.update({
             "credits": max(0, credits - posted_count),
             "daily_used": daily_used + posted_count,
