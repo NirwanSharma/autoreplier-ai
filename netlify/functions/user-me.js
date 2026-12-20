@@ -1,7 +1,7 @@
 const { getDb, verifySession } = require("./_shared");
 
 exports.handler = async (event) => {
-  const channelId = verifySession(event.headers.cookie);
+  const channelId = verifySession(event.headers);
   if (!channelId) {
     return {
       statusCode: 200,
@@ -40,11 +40,15 @@ exports.handler = async (event) => {
         spam_filter: d.spam_filter !== false,
         smart_delay: d.smart_delay !== false,
         special_instructions: d.special_instructions || "",
-        recent_replies: (d.recent_replies || []).slice(0, 6),
+        recent_replies: Array.isArray(d.recent_replies) ? d.recent_replies.slice(0, 6) : [],
       }),
     };
   } catch (err) {
-    console.error("user-me error:", err.message);
-    return { statusCode: 500, body: JSON.stringify({ error: "Server error" }) };
+    console.error("user-me error:", err);
+    return {
+      statusCode: 500,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ error: err.message || "Server error" }),
+    };
   }
 };
