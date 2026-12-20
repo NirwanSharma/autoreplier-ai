@@ -1827,8 +1827,13 @@
 
               <div class="dash-controls">
                 <button class="power-pill" id="powerBtn" onclick="toggleAutopilot()">● Bot ON</button>
+                <button id="acctMenuBtn" onclick="openModal('accountModal')" title="Switch or Disconnect Channel"
+                  style="display:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.07);color:#e2e8f0;cursor:pointer;font-size:0.9rem;align-items:center;justify-content:center;">
+                  ⇄
+                </button>
               </div>
-            </div>
+
+
 
             <!-- Mobile App Segmented Tabs (Hidden on Desktop) -->
             <div class="mobile-dash-tabs" role="tablist">
@@ -2236,6 +2241,28 @@
       </div>
     </div>
   </div>
+
+    <!-- ================= ACCOUNT SWITCH / DISCONNECT MODAL ================= -->
+  <div class="modal-bg" id="accountModal" onclick="closeBg(event, 'accountModal')">
+    <div class="modal-box">
+      <button class="modal-x" onclick="closeModal('accountModal')">&times;</button>
+      <div style="font-size:1.8rem;margin-bottom:8px;">⚙️</div>
+      <h3>Manage Connected Channel</h3>
+      <p id="acctModalHandle" style="margin-bottom:18px;">Connected channel options</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="p-btn btn-b" style="padding:12px;" onclick="handleChannelConnect()">
+          ⇄ Switch / Connect Another Channel
+        </button>
+        <button class="p-btn btn-p" style="padding:12px;" onclick="handleLogout(false)">
+          🚪 Log Out (Keep 24/7 Bot Running)
+        </button>
+        <button class="p-btn" style="padding:12px;background:rgba(255,36,70,0.15);border:1px solid rgba(255,36,70,0.65);" onclick="handleLogout(true)">
+          ⛔ Disconnect Channel & Stop Bot
+        </button>
+      </div>
+    </div>
+  </div>
+
 
   <div class="toast" id="toast"></div>
 
