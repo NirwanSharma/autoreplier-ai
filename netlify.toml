@@ -25,3 +25,8 @@
   from = "/api/settings"
   to = "/.netlify/functions/save-settings"
   status = 200
+  
+[[redirects]]
+  from = "/api/logout"
+  to = "/.netlify/functions/logout"
+  status = 200
