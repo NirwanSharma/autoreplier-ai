@@ -3,11 +3,17 @@ const crypto = require("crypto");
 
 function getDb() {
   if (!admin.apps.length) {
+    let rawKey = (process.env.FIREBASE_PRIVATE_KEY || "").trim();
+    if (rawKey.startsWith('"') && rawKey.endsWith('"')) {
+      rawKey = rawKey.slice(1, -1);
+    }
+    rawKey = rawKey.replace(/\\n/g, "\n");
+
     admin.initializeApp({
       credential: admin.credential.cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: (process.env.FIREBASE_PRIVATE_KEY || "").replace(/\\n/g, "\n"),
+        projectId: (process.env.FIREBASE_PROJECT_ID || "").trim(),
+        clientEmail: (process.env.FIREBASE_CLIENT_EMAIL || "").trim(),
+        privateKey: rawKey,
       }),
     });
   }
@@ -21,8 +27,15 @@ function signSession(channelId) {
   return `${payload}.${sig}`;
 }
 
-function verifySession(cookieHeader) {
-  if (!cookieHeader) return null;
+function verifySession(input) {
+  let cookieHeader = "";
+  if (typeof input === "string") {
+    cookieHeader = input;
+  } else if (input && typeof input === "object") {
+    cookieHeader = input.cookie || input.Cookie || "";
+  }
+  if (!cookieHeader || typeof cookieHeader !== "string") return null;
+
   const match = cookieHeader.match(/(?:^|;\s*)ar_session=([^;]+)/);
   if (!match) return null;
 
