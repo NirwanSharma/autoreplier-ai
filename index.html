@@ -2390,8 +2390,13 @@
         const navBtn = document.querySelector('.btn-nav-cta');
         if (navBtn) {
           navBtn.textContent = '✅ ' + handle;
-          navBtn.onclick = () => document.getElementById('workspace').scrollIntoView({ behavior: 'smooth' });
+          navBtn.onclick = () => openModal('accountModal');
         }
+        const acctBtn = document.getElementById('acctMenuBtn');
+        if (acctBtn) acctBtn.style.display = 'inline-flex';
+        const acctHandle = document.getElementById('acctModalHandle');
+        if (acctHandle) acctHandle.textContent = 'Currently connected: ' + handle;
+
 
         const heroTop = document.querySelector('.btn-hero-primary .top-line');
         const heroBot = document.querySelector('.btn-hero-primary .bot-line');
@@ -2634,6 +2639,27 @@
     function handleChannelConnect() {
       window.location.href = '/api/connect';
     }
+
+    async function handleLogout(removeAccount) {
+      if (removeAccount && !confirm('Disconnect this channel and stop 24/7 auto-replies?')) {
+        return;
+      }
+      closeModal('accountModal');
+      showToast(removeAccount ? 'Disconnecting channel...' : 'Logging out...');
+      try {
+        await fetch('/api/logout', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ remove: removeAccount }),
+        });
+      } catch (e) {
+        console.error(e);
+      }
+      window.location.href = '/';
+    }
+
+
 
     async function syncPreference(label) {
       if (!AppState.loggedIn) {
