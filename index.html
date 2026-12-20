@@ -1577,6 +1577,50 @@
       .footer-meta { flex-direction: column; align-items: flex-start; }
       .footer-meta a { margin-left: 0; margin-right: 14px; }
     }
+
+        /* Mobile Overflow & Alignment Fix */
+    .dash-workspace, .kpi-card, .panel-card, .dash-header, .creator-meta {
+      min-width: 0;
+    }
+    @media (max-width: 920px) {
+      .dashboard-app, .dash-workspace {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+      .dash-header {
+        flex-wrap: nowrap;
+      }
+      .creator-meta {
+        flex: 1;
+        overflow: hidden;
+      }
+      .mobile-dash-tabs {
+        width: 100%;
+      }
+      .m-tab-btn {
+        font-size: 0.74rem;
+        padding: 9px 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .kpi-grid.mobile-pane.m-active {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+      }
+      .kpi-card {
+        padding: 13px 12px;
+      }
+      .kpi-top {
+        font-size: 0.72rem;
+      }
+      .kpi-row svg {
+        display: none;
+      }
+    }
+
   </style>
 </head>
 <body>
