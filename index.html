@@ -2279,28 +2279,7 @@
       syncPreference('Voice updated');
     }
 
-    function toggleAutopilot() {
-      AppState.active = !AppState.active;
-      const btn = document.getElementById('powerBtn');
-      const dot = document.getElementById('statusDot');
-      const txt = document.getElementById('statusText');
-
-      if (AppState.active) {
-        btn.classList.remove('paused');
-        btn.textContent = '● Bot ON';
-        dot.classList.remove('paused');
-        txt.textContent = 'Autopilot Active (24/7)';
-        txt.style.color = '#34d399';
-        showToast('Autopilot resumed');
-      } else {
-        btn.classList.add('paused');
-        btn.textContent = '❚❚ Paused';
-        dot.classList.add('paused');
-        txt.textContent = 'Paused by Creator';
-        txt.style.color = '#fcd34d';
-        showToast('Autopilot paused safely');
-      }
-    }
+    
 
     function simulateComment() {
       if (!AppState.active) return showToast('Turn Bot ON first to test a reply');
@@ -2382,16 +2361,134 @@
     }
 
     // Clean Client API Endpoints (Backend wiring happens in Step 2)
-    function handleChannelConnect() {
-      closeModal('oauthModal');
-      // Wire to: window.location.href = '/api/connect';
-      showToast('Redirecting to secure channel connection...');
+        // Load real connected YouTube channel on page open
+    async function hydrateLiveAccount() {
+      try {
+        const res = await fetch('/api/me');
+        const data = await res.json();
+        if (!data.loggedIn) return;
+
+        AppState.loggedIn = true;
+        AppState.active = data.bot_active;
+        AppState.totalReplies = data.total_replies;
+        AppState.credits = data.credits;
+        AppState.dailyUsed = data.daily_used;
+        AppState.tone = data.reply_tone;
+
+        // Update Channel Name & Stats
+        document.querySelector('.creator-name').childNodes[0].textContent = data.channel_handle + ' ';
+        document.querySelector('.creator-av').textContent = (data.channel_title || 'YC').slice(0, 2).toUpperCase();
+        document.querySelector('.side-plan-box strong').textContent = data.plan;
+
+        document.getElementById('kpiTotal').textContent = data.total_replies.toLocaleString();
+        document.getElementById('kpiCredits').textContent = data.credits;
+        document.querySelector('#pane-stats .kpi-card:last-child .kpi-num small').textContent = '/ ' + data.max_credits;
+        document.getElementById('kpiDaily').textContent = data.daily_used;
+        document.querySelector('#pane-stats .kpi-card:last-child .kpi-sub-muted').innerHTML =
+          `Daily Safety Cap: ${data.daily_limit} replies (<span id="kpiDaily">${data.daily_used}</span> used today)`;
+
+        const pct = Math.min(100, Math.round((data.credits / Math.max(1, data.max_credits)) * 100));
+        document.getElementById('creditFill').style.width = pct + '%';
+
+        // Update Bot ON/OFF UI
+        const btn = document.getElementById('powerBtn');
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        btn.classList.toggle('paused', !data.bot_active);
+        btn.textContent = data.bot_active ? '● Bot ON' : '❚❚ Paused';
+        dot.classList.toggle('paused', !data.bot_active);
+        txt.textContent = data.bot_active ? 'Autopilot Active (24/7)' : 'Paused by Creator';
+        txt.style.color = data.bot_active ? '#34d399' : '#fcd34d';
+
+        // Update Tone Radio & Instructions
+        const toneRadio = document.querySelector(`input[name="tone"][value="${data.reply_tone}"]`);
+        if (toneRadio) {
+          toneRadio.checked = true;
+          document.querySelectorAll('#toneList .tone-item').forEach(el => el.classList.remove('active'));
+          toneRadio.closest('.tone-item').classList.add('active');
+        }
+        document.querySelector('.prompt-input').value = data.special_instructions || '';
+
+        // Render Live Replies if any exist
+        if (data.recent_replies && data.recent_replies.length > 0) {
+          const stack = document.getElementById('feedStack');
+          stack.innerHTML = '';
+          data.recent_replies.forEach(item => {
+            if (item.type === 'spam') {
+              stack.innerHTML += `
+                <div class="spam-card">
+                  <div>
+                    <strong>[Spam Blocked: "${item.comment}..."]</strong>
+                    <span>Auto-filtered safely • 0 credits charged • ${item.time}</span>
+                  </div>
+                </div>`;
+            } else {
+              stack.innerHTML += `
+                <div class="feed-card">
+                  <div class="comment-col">
+                    <div class="av-sm av-1">${(item.author || 'V')[0].toUpperCase()}</div>
+                    <div>
+                      <div class="handle">${item.author}</div>
+                      <div class="msg-txt">"${item.comment}"</div>
+                    </div>
+                  </div>
+                  <div class="arrow-col">→</div>
+                  <div class="reply-col">
+                    <div>
+                      <div class="handle"><span style="color:#ff2446;">▶</span> ${data.channel_handle}</div>
+                      <div class="msg-txt">"${item.reply}"</div>
+                    </div>
+                  </div>
+                  <div class="status-col">
+                    <span class="posted-tag">✔ Posted</span>
+                    <span class="ago-txt">${item.time}</span>
+                  </div>
+                </div>`;
+            }
+          });
+        }
+
+        if (window.location.search.includes('connected=1')) {
+          showToast('🎉 Channel connected! 20 Free Replies ready.');
+        }
+      } catch (e) {
+        console.error('Session load skipped');
+      }
     }
 
-    function syncPreference(item) {
-      // Wire to: fetch('/api/settings', { method: 'POST', ... })
-      showToast('Saved: ' + item);
+    function handleChannelConnect() {
+      window.location.href = '/api/connect';
     }
+
+    async function syncPreference(label) {
+      if (!AppState.loggedIn) {
+        return showToast('Demo Mode: ' + label + ' (Connect channel to save)');
+      }
+      const toggles = document.querySelectorAll('.switches-wrap input[type="checkbox"]');
+      const payload = {
+        bot_active: AppState.active,
+        reply_tone: AppState.tone,
+        spam_filter: toggles[1] ? toggles[1].checked : true,
+        smart_delay: toggles[2] ? toggles[2].checked : true,
+        special_instructions: document.querySelector('.prompt-input').value,
+      };
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      showToast(res.ok ? 'Saved: ' + label : 'Could not save—please reconnect');
+    }
+
+    // Also update toggleAutopilot() to call syncPreference('Autopilot Status') at the end
+    const _origToggle = toggleAutopilot;
+    toggleAutopilot = function () {
+      _origToggle();
+      if (AppState.loggedIn) syncPreference('Autopilot Status');
+    };
+
+    window.addEventListener('DOMContentLoaded', hydrateLiveAccount);
+
 
     function handleCheckout(region) {
       closeModal('checkoutModal');
