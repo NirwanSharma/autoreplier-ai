@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description" content="AutoReplier.AI — Turn every YouTube comment into viral growth on 100% autopilot with human-like AI replies." />
+  <title>AutoReplier.AI — 24/7 YouTube Comment Autopilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #05060f;
+      --bg-surface: rgba(13, 16, 34, 0.84);
+      --bg-elevated: rgba(20, 24, 50, 0.72);
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --border-bright: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-red: #ff2446;
+      --accent-purple: #8b5cf6;
+      --accent-indigo: #4f46e5;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Background */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 36, 70, 0.2) 0%, transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(59, 130, 246, 0.2) 0%, transparent 40%),
+        radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.13) 0%, transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(255, 36, 70, 0.1) 0%, transparent 38%),
+        radial-gradient(circle at 85% 88%, rgba(139, 92, 246, 0.15) 0%, transparent 42%);
+    }
+
+    .grid-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 85%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* ================= NAVBAR ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(6, 8, 19, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #fff;
+    }
+
+    .brand-title span {
+      color: var(--accent-red);
+    }
+
+    .brand-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slots-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(255, 36, 70, 0.16));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .btn-nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: #090d1f;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+    }
+
+    .btn-nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.32);
+    }
+
+    /* Mobile Hamburger */
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-bright);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: rgba(8, 10, 24, 0.98);
+      border-bottom: 1px solid var(--border-bright);
+      padding: 16px 20px 22px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+      animation: slideDown 0.22s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      color: #e2e8f0;
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      position: relative;
+      padding: 58px 0 38px;
+      text-align: center;
+    }
+
+    .float-left {
+      position: absolute;
+      left: 2.5%;
+      top: 56px;
+      width: 170px;
+      height: 130px;
+      pointer-events: none;
+      animation: floatSmooth 5.5s ease-in-out infinite;
+    }
+
+    .yt-3d-emblem {
+      width: 142px;
+      height: 98px;
+      margin: 14px auto;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #ff3454, #c50022);
+      box-shadow:
+        0 0 46px rgba(255, 36, 70, 0.6),
+        inset 0 2px 10px rgba(255, 255, 255, 0.42),
+        inset 0 -8px 18px rgba(95, 0, 16, 0.65);
+      transform: perspective(600px) rotateY(15deg) rotateZ(-9deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .yt-orbit {
+      position: absolute;
+      inset: -24px -30px;
+      border: 2px solid rgba(255, 65, 95, 0.42);
+      border-radius: 50%;
+      transform: rotate(-18deg) scaleY(0.45);
+      box-shadow: 0 0 18px rgba(255, 36, 70, 0.38);
+    }
+
+    .float-right {
+      position: absolute;
+      right: 2.5%;
+      top: 48px;
+      width: 185px;
+      height: 155px;
+      pointer-events: none;
+      animation: floatSmooth 6.4s ease-in-out infinite reverse;
+    }
+
+    @keyframes floatSmooth {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-11px); }
+    }
+
+    .offer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(19, 14, 42, 0.88);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.22);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 22px;
+      text-transform: uppercase;
+    }
+
+    .offer-chip .pink { color: #f472b6; }
+    .offer-chip .gold { color: #fbbf24; }
+
+    .hero-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2.15rem, 4.9vw, 3.85rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.032em;
+      max-width: 890px;
+      margin: 0 auto 18px;
+    }
+
+    .grad-red {
+      background: linear-gradient(90deg, #ff2e4d 0%, #ff6c47 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .grad-purple {
+      background: linear-gradient(90deg, #818cf8 0%, #a855f7 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 1.35vw, 1.1rem);
+      color: #cbd5e1;
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+
+    .hero-sub strong { color: #ffffff; font-weight: 700; }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(90deg, #ff1e42 0%, #c026d3 52%, #4f46e5 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow:
+        0 10px 34px rgba(255, 30, 66, 0.4),
+        0 0 28px rgba(79, 70, 229, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 44px rgba(255, 30, 66, 0.58),
+        0 0 38px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn-hero-primary .top-line {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-hero-primary .bot-line {
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px 26px;
+      border-radius: 999px;
+      background: rgba(16, 22, 44, 0.78);
+      border: 1px solid var(--border-bright);
+      color: #f8fafc;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(28, 36, 68, 0.9);
+      border-color: rgba(139, 92, 246, 0.7);
+    }
+
+    .trust-strip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(12, 16, 36, 0.82);
+      border: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .neural-grad {
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    /* ================= INTERACTIVE DASHBOARD ================= */
+    .dashboard-section {
+      padding: 14px 0 68px;
+    }
+
+    .dashboard-shell {
+      border-radius: 24px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, rgba(255, 36, 70, 0.75), rgba(139, 92, 246, 0.55), rgba(59, 130, 246, 0.65));
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.78),
+        0 0 46px rgba(255, 36, 70, 0.14),
+        0 0 58px rgba(79, 70, 229, 0.18);
+    }
+
+    .dashboard-app {
+      display: grid;
+      grid-template-columns: 215px 1fr;
+      background: rgba(9, 11, 26, 0.96);
+      backdrop-filter: blur(22px);
+      border-radius: 22.5px;
+      overflow: hidden;
+      min-height: 540px;
+    }
+
+    /* Desktop Sidebar */
+    .dash-sidebar {
+      background: rgba(13, 16, 36, 0.92);
+      border-right: 1px solid var(--border-soft);
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 20px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .sidebar-brand span { color: var(--accent-red); }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .side-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .side-btn.active {
+      color: #fff;
+      font-weight: 600;
+      background: linear-gradient(90deg, rgba(255, 36, 70, 0.22), rgba(255, 36, 70, 0.04));
+      border-color: rgba(255, 36, 70, 0.35);
+      box-shadow: inset 3px 0 0 var(--accent-red);
+    }
+
+    .side-plan-box {
+      padding: 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.12));
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .side-plan-box strong {
+      display: block;
+      font-size: 0.86rem;
+      color: #fff;
+    }
+
+    .side-plan-box span {
+      font-size: 0.72rem;
+      color: #d8b4fe;
+    }
+
+    /* Main Workspace */
+    .dash-workspace {
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .creator-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .creator-av {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .creator-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      color: #34d399;
+      margin-top: 2px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px var(--accent-green);
+      animation: blink 1.8s infinite;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot.paused {
+      background: var(--accent-amber);
+      box-shadow: 0 0 10px var(--accent-amber);
+      animation: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    .dash-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .power-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .power-pill.paused {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    /* Mobile-Only Segmented Switcher inside Dashboard */
+    .mobile-dash-tabs {
+      display: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 4px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .m-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .m-tab-btn.active {
+      background: linear-gradient(90deg, rgba(255, 36, 70, 0.9), rgba(139, 92, 246, 0.9));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(255, 36, 70, 0.35);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(145deg, rgba(24, 30, 62, 0.65), rgba(14, 17, 38, 0.78));
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .kpi-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .kpi-num small {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-sub-green {
+      font-size: 0.73rem;
+      color: #34d399;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .kpi-sub-muted {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      margin: 10px 0 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 65%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #34d399, #2dd4bf);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+      transition: width 0.35s ease;
+    }
+
+    /* Bottom Split Panels */
+    .dash-panels {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .panel-card {
+      background: rgba(15, 18, 40, 0.76);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .tone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .tone-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      padding: 6px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .tone-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tone-item.active {
+      color: #ffffff;
+      font-weight: 600;
+      background: rgba(139, 92, 246, 0.14);
+    }
+
+    .tone-item input {
+      accent-color: #38bdf8;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .switches-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.79rem;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.22s;
+    }
+
+    .toggle-track:before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.22s;
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: var(--accent-green);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+    }
+
+    .toggle input:checked + .toggle-track:before {
+      transform: translateX(16px);
+    }
+
+    .prompt-input {
+      width: 100%;
+      background: rgba(7, 9, 22, 0.9);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.76rem;
+      padding: 9px 11px;
+      resize: none;
+      height: 58px;
+      outline: none;
+    }
+
+    .prompt-input:focus {
+      border-color: var(--accent-purple);
+    }
+
+    /* Live Feed */
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      box-shadow: 0 0 10px var(--accent-red);
+      display: inline-block;
+    }
+
+    .sim-btn {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.35), rgba(59, 130, 246, 0.35));
+      border: 1px solid rgba(139, 92, 246, 0.65);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .sim-btn:hover {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.55), rgba(59, 130, 246, 0.55));
+      transform: translateY(-1px);
+    }
+
+    .feed-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .feed-card {
+      display: grid;
+      grid-template-columns: 1fr 22px 1.15fr auto;
+      align-items: start;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(23, 28, 56, 0.55);
+      border: 1px solid var(--border-soft);
+      animation: popIn 0.32s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .comment-col, .reply-col {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .av-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.76rem;
+      flex-shrink: 0;
+    }
+
+    .av-1 { background: linear-gradient(135deg, #4f46e5, #3b82f6); }
+    .av-2 { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .av-3 { background: linear-gradient(135deg, #0d9488, #10b981); }
+
+    .handle {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .msg-txt {
+      font-size: 0.77rem;
+      color: #cbd5e1;
+      line-height: 1.42;
+    }
+
+    .arrow-col {
+      color: var(--text-dim);
+      text-align: center;
+      padding-top: 3px;
+      font-weight: 700;
+    }
+
+    .status-col {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .posted-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #34d399;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ago-txt {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .spam-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 36, 70, 0.08);
+      border: 1px solid rgba(255, 36, 70, 0.28);
+    }
+
+    .spam-card strong {
+      display: block;
+      font-size: 0.79rem;
+      color: #fda4af;
+    }
+
+    .spam-card span {
+      font-size: 0.72rem;
+      color: #fb7185;
+    }
+
+    /* ================= PRICING ================= */
+    .pricing-section {
+      padding: 16px 0 72px;
+    }
+
+    .sec-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .sec-head h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sec-head p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    /* Currency Switcher */
+    .currency-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .currency-pill {
+      display: inline-flex;
+      background: rgba(15, 19, 42, 0.9);
+      border: 1px solid var(--border-bright);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .curr-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .curr-btn.active {
+      background: linear-gradient(90deg, #ff1e42, #7c3aed);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(255, 30, 66, 0.35);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .p-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 24px 20px;
+      background: rgba(12, 15, 34, 0.88);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease;
+    }
+
+    .p-card:hover { transform: translateY(-5px); }
+
+    .p-blue { border: 1.5px solid rgba(59, 130, 246, 0.55); box-shadow: 0 0 26px rgba(59, 130, 246, 0.12); }
+    .p-green { border: 1.5px solid rgba(16, 185, 129, 0.55); box-shadow: 0 0 26px rgba(16, 185, 129, 0.12); }
+    .p-hot {
+      border: 2px solid #ff2e4d;
+      background: linear-gradient(160deg, rgba(46, 16, 44, 0.94), rgba(16, 14, 42, 0.95));
+      box-shadow: 0 0 38px rgba(255, 36, 70, 0.32), 0 0 34px rgba(139, 92, 246, 0.22);
+    }
+    .p-purple { border: 1.5px solid rgba(139, 92, 246, 0.55); box-shadow: 0 0 26px rgba(139, 92, 246, 0.14); }
+
+    .pop-ribbon {
+      position: absolute;
+      top: -13px;
+      right: 16px;
+      background: linear-gradient(90deg, #ff2446, #f43f5e);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 0 18px rgba(255, 36, 70, 0.65);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .p-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .p-amount {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .p-amount span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .p-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 22px;
+    }
+
+    .p-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .chk { color: #34d399; font-weight: 800; }
+
+    .p-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-b { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.72); }
+    .btn-b:hover { background: rgba(59, 130, 246, 0.3); }
+
+    .btn-g { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.72); }
+    .btn-g:hover { background: rgba(16, 185, 129, 0.3); }
+
+    .btn-hot {
+      background: linear-gradient(90deg, #ff1e42 0%, #c026d3 55%, #6366f1 100%);
+      border: none;
+      box-shadow: 0 0 24px rgba(255, 30, 66, 0.45);
+    }
+    .btn-hot:hover { transform: scale(1.02); box-shadow: 0 0 34px rgba(255, 30, 66, 0.7); }
+
+    .btn-p { background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.72); }
+    .btn-p:hover { background: rgba(139, 92, 246, 0.3); }
+
+    /* ================= STEPS & FAQ ================= */
+    .steps-section { padding: 8px 0 64px; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .step-box {
+      background: rgba(14, 17, 38, 0.78);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .step-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-red), var(--accent-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .step-box h3 { font-size: 1rem; margin-bottom: 7px; }
+    .step-box p { font-size: 0.85rem; color: var(--text-muted); }
+
+    .faq-section {
+      padding: 0 0 68px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .faq-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .faq-card {
+      background: rgba(14, 17, 38, 0.8);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 16px 20px;
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .faq-body {
+      display: none;
+      padding: 0 20px 16px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+
+    .faq-card.open .faq-body { display: block; }
+    .faq-card.open .faq-plus { transform: rotate(45deg); }
+    .faq-plus { font-size: 1.25rem; color: #a855f7; transition: transform 0.2s; }
+
+    /* ================= PRO FOOTER (ZERO TECH LEAK) ================= */
+    .footer {
+      padding: 0 0 42px;
+    }
+
+    .compliance-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .comp-pill-bar {
+      background: rgba(14, 16, 36, 0.88);
+      border: 1px solid rgba(255, 36, 70, 0.34);
+      border-radius: 16px;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .comp-pill-bar.purple-edge {
+      border-color: rgba(139, 92, 246, 0.38);
+    }
+
+    .comp-heading {
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .comp-heading span { color: #fb7185; }
+
+    .badge-cluster {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-meta a {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-left: 16px;
+    }
+
+    .footer-meta a:hover { color: #fff; }
+
+    /* Mobile Sticky Floating Bar */
+    .mobile-sticky-cta {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 180;
+      background: rgba(11, 14, 32, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mobile-sticky-cta .m-cta-text {
+      font-size: 0.76rem;
+      line-height: 1.3;
+    }
+
+    .mobile-sticky-cta strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #fff;
+    }
+
+    .mobile-sticky-cta button {
+      background: linear-gradient(90deg, #ff1e42, #7c3aed);
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* ================= MODALS & TOAST ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 14, 0.84);
+      backdrop-filter: blur(10px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #0d1025;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: 22px;
+      padding: 26px 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.82), 0 0 38px rgba(139, 92, 246, 0.2);
+      position: relative;
+      text-align: center;
+    }
+
+    .modal-x {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .modal-box h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.24rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .scope-list {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 22px;
+      background: #10b981;
+      color: #032217;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 11px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.45);
+      display: none;
+      z-index: 1200;
+    }
+
+    /* ================= TABLET & MOBILE ADAPTIVE ARCHITECTURE ================= */
+    @media (max-width: 1120px) {
+      .float-left, .float-right { display: none; }
+      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+      .compliance-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 920px) {
+      /* Dedicated Mobile Header */
+      .nav-links, .brand-pill, .slots-badge { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-inner { height: 64px; }
+      .brand-title { font-size: 1.15rem; }
+      .btn-nav-cta { padding: 8px 13px; font-size: 0.78rem; }
+
+      /* Mobile Hero Optimization */
+      .hero { padding: 34px 0 28px; }
+      .offer-chip { font-size: 0.67rem; padding: 6px 12px; margin-bottom: 16px; }
+      .hero-title { font-size: 2.05rem; line-height: 1.14; }
+      .hero-sub { font-size: 0.92rem; margin-bottom: 22px; }
+      .hero-actions { flex-direction: column; width: 100%; }
+      .btn-hero-primary, .btn-hero-secondary { width: 100%; max-width: 390px; }
+      .trust-strip {
+        border-radius: 16px;
+        padding: 12px 14px;
+        gap: 8px 14px;
+        font-size: 0.74rem;
+      }
+
+      /* Dedicated Mobile App Dashboard Mode */
+      .dashboard-section { padding: 8px 0 54px; }
+      .dashboard-app {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .dash-sidebar { display: none; }
+      .dash-workspace { padding: 16px; gap: 14px; }
+
+      .creator-av { width: 36px; height: 36px; font-size: 0.8rem; }
+      .creator-name { font-size: 0.85rem; }
+      .live-status { font-size: 0.71rem; }
+      .power-pill { padding: 6px 11px; font-size: 0.72rem; }
+
+      /* Activate Mobile Segmented App Tabs */
+      .mobile-dash-tabs { display: grid; }
+
+      /* Only show active tab section on mobile */
+      .mobile-pane { display: none !important; }
+      .mobile-pane.m-active { display: flex !important; flex-direction: column; }
+      .kpi-grid.mobile-pane.m-active { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi-grid .kpi-card:last-child { grid-column: span 2; }
+
+      .dash-panels { display: block; }
+      .panel-card { padding: 14px; }
+
+      /* Mobile Threaded Chat-Bubble Feed instead of cramped 4 columns */
+      .feed-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+      }
+      .arrow-col { display: none; }
+      .reply-col {
+        background: rgba(139, 92, 246, 0.1);
+        border-left: 2.5px solid var(--accent-red);
+        padding: 9px 11px;
+        border-radius: 0 10px 10px 0;
+        width: 100%;
+      }
+      .status-col {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding-top: 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .ago-txt { margin-top: 0; }
+
+      .steps-grid { grid-template-columns: 1fr; }
+      .footer { padding-bottom: 92px; }
+      .mobile-sticky-cta { display: flex; }
+      .toast { bottom: 84px; right: 14px; left: 14px; text-align: center; }
+    }
+
+    @media (max-width: 580px) {
+      .container { padding: 0 15px; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .kpi-num { font-size: 1.32rem; }
+      .footer-meta { flex-direction: column; align-items: flex-start; }
+      .footer-meta a { margin-left: 0; margin-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-layer"></div>
+  <div class="grid-layer"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <svg width="34" height="25" viewBox="0 0 38 28" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="32" height="23" rx="6.5" fill="#FF1E42"/>
+          <path d="M14 8.5L21.5 12.5L14 16.5V8.5Z" fill="white"/>
+          <rect x="22" y="15" width="15" height="11" rx="3.5" fill="#FF3B5C" stroke="#05060F" stroke-width="1.5"/>
+          <circle cx="26.5" cy="20.5" r="1.1" fill="white"/>
+          <circle cx="29.5" cy="20.5" r="1.1" fill="white"/>
+          <circle cx="32.5" cy="20.5" r="1.1" fill="white"/>
+        </svg>
+        <span class="brand-title">AutoReplier<span>.AI</span></span>
+        <span class="brand-pill">AI Autopilot</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#workspace">Live Workspace</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <div class="slots-badge">🔥 Founding Creators: 84/100 Claimed</div>
+        <button class="btn-nav-cta" onclick="openModal('oauthModal')">
+          <svg width="16" height="12" viewBox="0 0 24 18" fill="none">
+            <rect width="24" height="18" rx="4.5" fill="#FF0000"/>
+            <path d="M9.5 5.5L15.5 9L9.5 12.5V5.5Z" fill="white"/>
+          </svg>
+          Connect Channel
+        </button>
+        <button class="mobile-menu-btn" aria-label="Toggle Menu" onclick="toggleMobileMenu()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="mobile-drawer" id="mobileDrawer">
+      <div style="font-size:0.75rem;color:#fde68a;font-weight:700;padding:4px 6px;">🔥 Founding Creators Offer: 84/100 Slots Claimed</div>
+      <a href="#workspace" onclick="toggleMobileMenu()">Live Workspace Demo</a>
+      <a href="#pricing" onclick="toggleMobileMenu()">Pricing Plans (USD / INR)</a>
+      <a href="#how-it-works" onclick="toggleMobileMenu()">How It Works</a>
+      <a href="#faq" onclick="toggleMobileMenu()">FAQ</a>
+    </nav>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="float-left" aria-hidden="true">
+      <div class="yt-3d-emblem">
+        <div class="yt-orbit"></div>
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+
+    <div class="float-right" aria-hidden="true">
+      <svg width="180" height="150" viewBox="0 0 185 155" fill="none">
+        <defs>
+          <filter id="bGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="rGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect x="18" y="14" width="94" height="62" rx="16" stroke="#60A5FA" stroke-width="3" fill="rgba(37,99,235,0.14)" filter="url(#bGlow)"/>
+        <path d="M40 76L30 92L54 76" stroke="#60A5FA" stroke-width="3" fill="rgba(37,99,235,0.14)" filter="url(#bGlow)"/>
+        <circle cx="45" cy="45" r="5" fill="#93C5FD"/>
+        <circle cx="65" cy="45" r="5" fill="#93C5FD"/>
+        <circle cx="85" cy="45" r="5" fill="#93C5FD"/>
+        <rect x="82" y="114" width="14" height="26" rx="4" fill="#DC2626" opacity="0.85"/>
+        <rect x="104" y="98" width="14" height="42" rx="4" fill="#EF4444" opacity="0.9"/>
+        <rect x="126" y="78" width="14" height="62" rx="4" fill="#F43F5E"/>
+        <rect x="148" y="56" width="14" height="84" rx="4" fill="#FF2446" filter="url(#rGlow)"/>
+        <path d="M74 118C105 104 134 78 164 36" stroke="#FF4757" stroke-width="4" stroke-linecap="round" filter="url(#rGlow)"/>
+        <path d="M150 37L166 34L164 51" stroke="#FF4757" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#rGlow)"/>
+      </svg>
+    </div>
+
+    <div class="container">
+      <div class="offer-chip">
+        <span>🚀 Exclusive</span>
+        <span class="pink">Founding Creators Offer</span>
+        <span>—</span>
+        <span class="gold">Only 100 Slots</span>
+      </div>
+
+      <h1 class="hero-title">
+        Turn Every YouTube Comment Into<br>
+        <span class="grad-red">Viral Growth</span>, 24/7 on <span class="grad-purple">100% Autopilot.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Auto-reply to viewers in your <strong>exact creator voice</strong>, boost <strong>YouTube algorithm</strong> engagement, and <strong>block spam automatically</strong>—while you sleep.
+        <strong>Zero setup, 1-click verified OAuth</strong> connection.
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn-hero-primary" onclick="openModal('oauthModal')">
+          <span class="top-line">Connect Your Channel (Free 20 Replies) →</span>
+          <span class="bot-line">1-Click OAuth 2.0 • No Credit Card • Cancel Anytime</span>
+        </button>
+
+        <button class="btn-hero-secondary" onclick="openModal('demoModal')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          Watch 1-Min Live Demo
+        </button>
+      </div>
+
+      <div class="trust-strip">
+        <span class="trust-item">🔒 Official OAuth 2.0 Secured</span>
+        <span class="trust-item">✅ 100% Channel Safe</span>
+        <span class="trust-item">🛡️ No Password Needed</span>
+        <span class="trust-item"><span class="neural-grad">✦ Neural Voice Engine</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INTERACTIVE DASHBOARD ================= -->
+  <section class="dashboard-section" id="workspace">
+    <div class="container">
+      <div class="dashboard-shell">
+        <div class="dashboard-app">
+
+          <!-- Desktop Left Sidebar -->
+          <aside class="dash-sidebar">
+            <div>
+              <div class="sidebar-brand">
+                <svg width="24" height="18" viewBox="0 0 38 28" fill="none">
+                  <rect x="1" y="1" width="32" height="23" rx="6.5" fill="#FF1E42"/>
+                  <path d="M14 8.5L21.5 12.5L14 16.5V8.5Z" fill="white"/>
+                </svg>
+                AutoReplier<span>.AI</span>
+              </div>
+
+              <div class="sidebar-nav">
+                <button class="side-btn active" onclick="selectSideNav(this, 'Overview')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                  Dashboard
+                </button>
+                <button class="side-btn" onclick="selectSideNav(this, 'Voice Studio')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  Voice Settings
+                </button>
+                <button class="side-btn" onclick="selectSideNav(this, 'Analytics')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  Analytics
+                </button>
+                <button class="side-btn" onclick="selectSideNav(this, 'Credits')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg>
+                  Credits
+                </button>
+                <button class="side-btn" onclick="selectSideNav(this, 'Support')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Help & Support
+                </button>
+              </div>
+            </div>
+
+            <div class="side-plan-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#fbbf24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+              <div>
+                <strong>Creator Pro</strong>
+                <span>Active Plan</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Dashboard Area -->
+          <div class="dash-workspace">
+            <!-- Channel Header -->
+            <div class="dash-header">
+              <div class="creator-meta">
+                <div class="creator-av">TC</div>
+                <div style="min-width:0;">
+                  <div class="creator-name">
+                    @TechCreatorVlogs
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#3b82f6" style="flex-shrink:0;">
+                      <path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/>
+                    </svg>
+                  </div>
+                  <div class="live-status" id="statusWrap">
+                    <span class="pulse-dot" id="statusDot"></span>
+                    <span id="statusText">Autopilot Active (24/7)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dash-controls">
+                <button class="power-pill" id="powerBtn" onclick="toggleAutopilot()">● Bot ON</button>
+              </div>
+            </div>
+
+            <!-- Mobile App Segmented Tabs (Hidden on Desktop) -->
+            <div class="mobile-dash-tabs" role="tablist">
+              <button class="m-tab-btn active" onclick="switchMobilePane('feed', this)">💬 Live Feed</button>
+              <button class="m-tab-btn" onclick="switchMobilePane('voice', this)">🎛️ AI Voice</button>
+              <button class="m-tab-btn" onclick="switchMobilePane('stats', this)">📊 Stats</button>
+            </div>
+
+            <!-- 3 KPI Cards -->
+            <div class="kpi-grid mobile-pane" id="pane-stats">
+              <div class="kpi-card">
+                <div class="kpi-top">💬 Total AI Replies Sent</div>
+                <div class="kpi-row">
+                  <div>
+                    <div class="kpi-num" id="kpiTotal">2,840</div>
+                    <div class="kpi-sub-green">↑ +34% engagement boost</div>
+                  </div>
+                  <svg width="84" height="38" viewBox="0 0 96 44" fill="none">
+                    <path d="M2 38 L16 29 L30 33 L46 21 L62 24 L78 12 L94 6" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-top">⏱️ Hours Saved This Week</div>
+                <div class="kpi-row">
+                  <div>
+                    <div class="kpi-num">18.5 <small>hrs</small></div>
+                    <div class="kpi-sub-muted">Avg. response: 42 sec</div>
+                  </div>
+                  <svg width="84" height="38" viewBox="0 0 96 44" fill="none">
+                    <path d="M2 36 L18 32 L34 34 L50 22 L66 26 L80 14 L94 8" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-top">🪙 Current Credits</div>
+                <div class="kpi-num"><span id="kpiCredits">520</span> <small>/ 800</small></div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="creditFill"></div>
+                </div>
+                <div class="kpi-sub-muted">Daily Safety Cap: 40 replies (<span id="kpiDaily">14</span> used today)</div>
+              </div>
+            </div>
+
+            <!-- Settings + Real-Time Feed -->
+            <div class="dash-panels">
+              <!-- AI Voice Panel -->
+              <div class="panel-card mobile-pane" id="pane-voice">
+                <div class="panel-head">
+                  <div class="panel-title">✨ AI Personality & Voice</div>
+                </div>
+
+                <div class="sub-label">Reply Tone Style:</div>
+                <div class="tone-list" id="toneList">
+                  <label class="tone-item active">
+                    <input type="radio" name="tone" value="friendly" checked onchange="setTone('friendly', this)"> Friendly & Enthusiastic
+                  </label>
+                  <label class="tone-item">
+                    <input type="radio" name="tone" value="witty" onchange="setTone('witty', this)"> Witty & Funny
+                  </label>
+                  <label class="tone-item">
+                    <input type="radio" name="tone" value="hinglish" onchange="setTone('hinglish', this)"> Hinglish / Casual
+                  </label>
+                  <label class="tone-item">
+                    <input type="radio" name="tone" value="pro" onchange="setTone('pro', this)"> Professional & Concise
+                  </label>
+                  <label class="tone-item">
+                    <input type="radio" name="tone" value="custom" onchange="setTone('custom', this)"> Custom Creator Persona
+                  </label>
+                </div>
+
+                <div class="switches-wrap">
+                  <div class="switch-row">
+                    <span>Auto-Heart Positive Comments</span>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="syncPreference('Auto-Heart')">
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+                  <div class="switch-row">
+                    <span>Spam & Toxicity Shield</span>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="syncPreference('Spam Shield')">
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+                  <div class="switch-row">
+                    <span>Human-Paced Smart Delay</span>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="syncPreference('Smart Delay')">
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="sub-label">Custom Creator Instructions:</div>
+                <textarea class="prompt-input" onchange="syncPreference('Custom Prompt')">Always thank viewers for watching, keep replies warm, and invite them to subscribe.</textarea>
+              </div>
+
+              <!-- Real-Time Feed Panel (Default Active on Mobile) -->
+              <div class="panel-card mobile-pane m-active" id="pane-feed">
+                <div class="panel-head">
+                  <div class="panel-title"><span class="rec-dot"></span> Live AI Auto-Replies</div>
+                  <button class="sim-btn" onclick="simulateComment()">⚡ Test Reply</button>
+                </div>
+
+                <div class="feed-stack" id="feedStack">
+                  <div class="feed-card">
+                    <div class="comment-col">
+                      <div class="av-sm av-1">A</div>
+                      <div>
+                        <div class="handle">@Alex_Vlogs</div>
+                        <div class="msg-txt">"This breakdown saved me hours! Easily the clearest guide on YouTube."</div>
+                      </div>
+                    </div>
+                    <div class="arrow-col">→</div>
+                    <div class="reply-col">
+                      <div>
+                        <div class="handle"><span style="color:#ff2446;">▶</span> @TechCreatorVlogs</div>
+                        <div class="msg-txt" id="sampleReply1">"Thanks Alex! 🙌 So glad it helped. Make sure to check out Part 2 dropping next Tuesday!"</div>
+                      </div>
+                    </div>
+                    <div class="status-col">
+                      <span class="posted-tag">✔ Posted</span>
+                      <span class="ago-txt">2 min ago</span>
+                    </div>
+                  </div>
+
+                  <div class="feed-card">
+                    <div class="comment-col">
+                      <div class="av-sm av-2">S</div>
+                      <div>
+                        <div class="handle">@Saniya_R</div>
+                        <div class="msg-txt">"Which mic and lighting setup are you using in this video?"</div>
+                      </div>
+                    </div>
+                    <div class="arrow-col">→</div>
+                    <div class="reply-col">
+                      <div>
+                        <div class="handle"><span style="color:#ff2446;">▶</span> @TechCreatorVlogs</div>
+                        <div class="msg-txt" id="sampleReply2">"Hey Saniya! Using the Shure MV7 with a softbox key light—full gear list is linked in the description! 🙌"</div>
+                      </div>
+                    </div>
+                    <div class="status-col">
+                      <span class="posted-tag">✔ Posted</span>
+                      <span class="ago-txt">5 min ago</span>
+                    </div>
+                  </div>
+
+                  <div class="spam-card">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff2446" stroke-width="2.2" style="flex-shrink:0;">
+                      <circle cx="12" cy="12" r="10"/>
+                      <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+                    </svg>
+                    <div>
+                      <strong>[Spam Blocked: "Claim free crypto airdrop now..."]</strong>
+                      <span>Auto-filtered safely • 0 credits charged</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Flexible Pricing for Every Creator</h2>
+        <p>Start free with 15 replies. Upgrade anytime with instant activation.</p>
+      </div>
+
+      <!-- Clean USD / INR Toggle -->
+      <div class="currency-wrap">
+        <div class="currency-pill">
+          <button class="curr-btn active" id="btnUSD" onclick="setCurrency('USD')">🌎 Global (USD $)</button>
+          <button class="curr-btn" id="btnINR" onclick="setCurrency('INR')">🇮🇳 India (INR ₹)</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free -->
+        <div class="p-card p-blue">
+          <div>
+            <div class="p-title">🎁 Free Trial</div>
+            <div class="p-amount" data-usd="$0" data-inr="₹0">$0<span>/forever</span></div>
+            <ul class="p-list">
+              <li><span class="chk">✓</span> 15 Free AI Replies</li>
+              <li><span class="chk">✓</span> 5 replies/day safety cap</li>
+              <li><span class="chk">✓</span> Standard Voice Presets</li>
+            </ul>
+          </div>
+          <button class="p-btn btn-b" onclick="openModal('oauthModal')">Start Free →</button>
+        </div>
+
+        <!-- Starter -->
+        <div class="p-card p-green">
+          <div>
+            <div class="p-title">⚡ Starter Plan</div>
+            <div class="p-amount" data-usd="$7" data-inr="₹149">$7<span>/mo</span></div>
+            <ul class="p-list">
+              <li><span class="chk">✓</span> 250 AI Replies / month</li>
+              <li><span class="chk">✓</span> 15 replies/day safety cap</li>
+              <li><span class="chk">✓</span> Custom Voice & Spam Shield</li>
+            </ul>
+          </div>
+          <button class="p-btn btn-g" onclick="openCheckout('Starter Plan', '$7/mo', '₹149/mo', '250 Credits/mo')">Claim Slot →</button>
+        </div>
+
+        <!-- Creator Pro -->
+        <div class="p-card p-hot">
+          <div class="pop-ribbon">Most Popular</div>
+          <div>
+            <div class="p-title">🏆 Creator Pro</div>
+            <div class="p-amount" data-usd="$19" data-inr="₹399">$19<span>/mo</span></div>
+            <ul class="p-list">
+              <li><span class="chk">✓</span> 800 AI Replies / month</li>
+              <li><span class="chk">✓</span> 40 replies/day safety cap</li>
+              <li><span class="chk">✓</span> Priority Neural AI & Auto-Heart</li>
+            </ul>
+          </div>
+          <button class="p-btn btn-hot" onclick="openCheckout('Creator Pro', '$19/mo', '₹399/mo', '800 Credits/mo')">Claim Slot →</button>
+        </div>
+
+        <!-- Viral Max -->
+        <div class="p-card p-purple">
+          <div>
+            <div class="p-title">🚀 Viral / Max</div>
+            <div class="p-amount" data-usd="$35" data-inr="₹799">$35<span>/mo</span></div>
+            <ul class="p-list">
+              <li><span class="chk">✓</span> 2,000 AI Replies / month</li>
+              <li><span class="chk">✓</span> 100 replies/day safety cap</li>
+              <li><span class="chk">✓</span> Dedicated Priority Support</li>
+            </ul>
+          </div>
+          <button class="p-btn btn-p" onclick="openCheckout('Viral / Max', '$35/mo', '₹799/mo', '2,000 Credits/mo')">Claim Slot →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="steps-section" id="how-it-works">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Go Live in Under 60 Seconds</h2>
+        <p>Zero technical setup. Connect once and let your community thrive 24/7.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-badge">1</div>
+          <h3>1-Click Channel Connect</h3>
+          <p>Sign in securely via official OAuth 2.0. You stay in complete control and can pause or revoke access anytime.</p>
+        </div>
+        <div class="step-box">
+          <div class="step-badge">2</div>
+          <h3>Train Your Voice</h3>
+          <p>Select Friendly, Witty, Hinglish, or write custom creator rules. Enable Spam Shield so scam bots never waste credits.</p>
+        </div>
+        <div class="step-box">
+          <div class="step-badge">3</div>
+          <h3>24/7 Smart Autopilot</h3>
+          <p>Our Neural Voice Engine monitors new comments around the clock and replies directly from your own channel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-stack">
+        <div class="faq-card open">
+          <button class="faq-trigger" onclick="toggleFaq(this)">
+            Is AutoReplier.AI 100% safe for my YouTube channel?
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-body">
+            Yes. We use encrypted OAuth 2.0 authorization—we never ask for or store your password. Built-in daily safety limits and human-paced delays keep your replies completely natural and policy-compliant.
+          </div>
+        </div>
+        <div class="faq-card">
+          <button class="faq-trigger" onclick="toggleFaq(this)">
+            Do replies come from my own channel name?
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-body">
+            Always. Every reply is posted directly under your official channel handle and verified creator badge so viewers feel genuinely heard.
+          </div>
+        </div>
+        <div class="faq-card">
+          <button class="faq-trigger" onclick="toggleFaq(this)">
+            What happens if one of my videos suddenly goes viral?
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-body">
+            Your Daily Safety Cap protects your credit balance automatically. Once the day's cap is reached, autopilot pauses cleanly and resumes automatically the next day.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER (PRO BRANDING ONLY) ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="compliance-row">
+        <div class="comp-pill-bar">
+          <div class="comp-heading">Built for YouTube Creators — <span>Safe & Compliant</span></div>
+          <div class="badge-cluster">
+            <span>🔐 256-Bit Encryption</span>
+            <span>🛡️ OAuth 2.0 Verified</span>
+            <span>⚡ 99.9% Uptime SLA</span>
+          </div>
+        </div>
+        <div class="comp-pill-bar purple-edge">
+          <div class="badge-cluster">
+            <span>🎯 99.8% Human-Like Tone</span>
+            <span>⏱️ Smart Human Pacing</span>
+            <span>🚫 Auto Spam Shield</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <div>© 2026 AutoReplier.AI. All rights reserved.</div>
+        <div>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="mailto:support@autoreplier.ai">Support</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Sticky CTA -->
+  <div class="mobile-sticky-cta">
+    <div class="m-cta-text">
+      <strong>Get 20 Free AI Replies</strong>
+      <span>1-Click Safe OAuth Setup</span>
+    </div>
+    <button onclick="openModal('oauthModal')">Connect Free →</button>
+  </div>
+
+  <!-- ================= OAUTH MODAL ================= -->
+  <div class="modal-bg" id="oauthModal" onclick="closeBg(event, 'oauthModal')">
+    <div class="modal-box">
+      <button class="modal-x" onclick="closeModal('oauthModal')">&times;</button>
+      <div style="font-size:1.9rem;margin-bottom:8px;">🔗</div>
+      <h3>Connect Your YouTube Channel</h3>
+      <p>Start immediately with <strong>20 Free AI Replies</strong>. No credit card needed.</p>
+      <div class="scope-list">
+        <div>✅ <strong>Verified OAuth 2.0</strong> — zero password access</div>
+        <div>✅ <strong>Creator Control</strong> — pause or disconnect anytime</div>
+        <div>✅ <strong>Daily Safety Cap</strong> — full credit protection</div>
+      </div>
+      <button class="p-btn btn-hot" style="padding:14px;" onclick="handleChannelConnect()">
+        Continue Securely with Google →
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= CHECKOUT MODAL ================= -->
+  <div class="modal-bg" id="checkoutModal" onclick="closeBg(event, 'checkoutModal')">
+    <div class="modal-box">
+      <button class="modal-x" onclick="closeModal('checkoutModal')">&times;</button>
+      <div style="font-size:1.9rem;margin-bottom:8px;">👑</div>
+      <h3 id="chkTitle">Claim Creator Pro</h3>
+      <p id="chkSub">800 Credits/mo • Instant Activation</p>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <button class="p-btn btn-g" style="padding:13px;" onclick="handleCheckout('INR')">
+          🇮🇳 Pay via UPI / Indian Cards (<span id="chkInr">₹399/mo</span>)
+        </button>
+        <button class="p-btn btn-hot" style="padding:13px;" onclick="handleCheckout('USD')">
+          🌎 Pay via International Card / Apple Pay (<span id="chkUsd">$19/mo</span>)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DEMO MODAL ================= -->
+  <div class="modal-bg" id="demoModal" onclick="closeBg(event, 'demoModal')">
+    <div class="modal-box" style="max-width:520px;">
+      <button class="modal-x" onclick="closeModal('demoModal')">&times;</button>
+      <h3>▶ 1-Min Product Walkthrough</h3>
+      <p>See how AutoReplier.AI engages every viewer in your exact voice on autopilot.</p>
+      <div style="background:#060816;border:1px solid var(--border-bright);border-radius:14px;padding:30px 18px;margin-bottom:14px;">
+        <div style="font-size:2.3rem;margin-bottom:8px;">🎬</div>
+        <div style="font-size:0.86rem;color:#cbd5e1;margin-bottom:14px;">
+          Embed your 60-second unlisted YouTube walkthrough video here.
+        </div>
+        <button class="sim-btn" onclick="closeModal('demoModal'); document.getElementById('workspace').scrollIntoView(); simulateComment();">
+          Try Live Interactive Demo Now →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const AppState = {
+      active: true,
+      totalReplies: 2840,
+      credits: 520,
+      dailyUsed: 14,
+      tone: 'friendly',
+      currency: 'USD',
+      simIndex: 0
+    };
+
+    const VoiceSamples = {
+      friendly: [
+        '"Thanks Alex! 🙌 So glad it helped. Make sure to check out Part 2 dropping next Tuesday!"',
+        '"Hey Saniya! Using the Shure MV7 with a softbox key light—full gear list is linked in the description! 🙌"'
+      ],
+      witty: [
+        '"Saved you hours so you can binge Part 2 next Tuesday—fair trade right? 😂🔥"',
+        '"Secret sauce revealed: Shure MV7 + one very bright softbox! Full gear list is waiting in the description 🚀"'
+      ],
+      hinglish: [
+        '"Shukriya Alex bhai! 🙌 Khushi hui video kaam aayi—Part 2 next Tuesday aa raha hai, bell icon daba dena!"',
+        '"Hey Saniya! Shure MV7 mic aur softbox light use karta hoon—poori gear list description mein daal di hai 😉"'
+      ],
+      pro: [
+        '"Thank you for watching, Alex. Part 2 covering the full workflow releases next Tuesday."',
+        '"Hi Saniya, this was recorded on a Shure MV7 with a 60W softbox. Complete gear links are in the description."'
+      ],
+      custom: [
+        '"Appreciate you watching, Alex! Drop a comment on what topic you want next and hit subscribe 🙌"',
+        '"Thanks for asking Saniya! Full mic & lighting breakdown is linked right below—glad you liked the quality!"'
+      ]
+    };
+
+    const DemoComments = [
+      {
+        av: 'R', cls: 'av-3', user: '@RohanCreates',
+        text: '"Bro your editing pace is insane! How long does one video take?"',
+        replies: {
+          friendly: '"Thank you Rohan! 🔥 Usually takes around 6–8 hours from script to final cut—glad you enjoyed it!"',
+          witty: '"Roughly 7 hours and 4 cups of coffee ☕😂 Appreciate the love Rohan!"',
+          hinglish: '"Thanks Rohan bhai! 🔥 Ek video mein lagbhag 6–8 ghante lag jate hain, par aapke support se mazaa aa jata hai!"',
+          pro: '"Thank you, Rohan. Each video typically takes 6 to 8 hours across scripting and post-production."',
+          custom: '"Huge thanks Rohan! Takes about 7 hours per upload—subscribe if you want a behind-the-scenes editing video!"'
+        }
+      },
+      {
+        av: 'M', cls: 'av-1', user: '@MayaVlogs',
+        text: '"Subscribed immediately! Best creator channel I found this week ❤️"',
+        replies: {
+          friendly: '"Welcome to the family Maya! ❤️ Big uploads lined up this week—so happy you are here!"',
+          witty: '"Instant subscribe = instant VIP status 🙌 Welcome aboard Maya!"',
+          hinglish: '"Thank you so much Maya! ❤️ Channel par swagat hai, agla video aur bhi zabardast hone wala hai!"',
+          pro: '"Welcome to the channel, Maya. Thank you for subscribing and supporting our content."',
+          custom: '"Really appreciate the warm welcome Maya! ❤️ Let me know what video you want to see next!"'
+        }
+      }
+    ];
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    }
+
+    function switchMobilePane(paneId, btn) {
+      document.querySelectorAll('.m-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.mobile-pane').forEach(p => p.classList.remove('m-active'));
+      document.getElementById('pane-' + paneId).classList.add('m-active');
+    }
+
+    function selectSideNav(btn, label) {
+      document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showToast(label + ' view — Connect your channel to load live metrics');
+    }
+
+    function setTone(tone, input) {
+      AppState.tone = tone;
+      document.querySelectorAll('#toneList .tone-item').forEach(el => el.classList.remove('active'));
+      input.closest('.tone-item').classList.add('active');
+      document.getElementById('sampleReply1').textContent = VoiceSamples[tone][0];
+      document.getElementById('sampleReply2').textContent = VoiceSamples[tone][1];
+      syncPreference('Voice updated');
+    }
+
+    function toggleAutopilot() {
+      AppState.active = !AppState.active;
+      const btn = document.getElementById('powerBtn');
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+
+      if (AppState.active) {
+        btn.classList.remove('paused');
+        btn.textContent = '● Bot ON';
+        dot.classList.remove('paused');
+        txt.textContent = 'Autopilot Active (24/7)';
+        txt.style.color = '#34d399';
+        showToast('Autopilot resumed');
+      } else {
+        btn.classList.add('paused');
+        btn.textContent = '❚❚ Paused';
+        dot.classList.add('paused');
+        txt.textContent = 'Paused by Creator';
+        txt.style.color = '#fcd34d';
+        showToast('Autopilot paused safely');
+      }
+    }
+
+    function simulateComment() {
+      if (!AppState.active) return showToast('Turn Bot ON first to test a reply');
+      if (AppState.credits <= 0 || AppState.dailyUsed >= 40) return showToast('Daily safety limit reached');
+
+      const sample = DemoComments[AppState.simIndex % DemoComments.length];
+      AppState.simIndex++;
+      AppState.totalReplies++;
+      AppState.credits--;
+      AppState.dailyUsed++;
+
+      document.getElementById('kpiTotal').textContent = AppState.totalReplies.toLocaleString();
+      document.getElementById('kpiCredits').textContent = AppState.credits;
+      document.getElementById('kpiDaily').textContent = AppState.dailyUsed;
+      document.getElementById('creditFill').style.width = ((AppState.credits / 800) * 100) + '%';
+
+      const stack = document.getElementById('feedStack');
+      const el = document.createElement('div');
+      el.className = 'feed-card';
+      el.innerHTML = `
+        <div class="comment-col">
+          <div class="av-sm ${sample.cls}">${sample.av}</div>
+          <div>
+            <div class="handle">${sample.user}</div>
+            <div class="msg-txt">${sample.text}</div>
+          </div>
+        </div>
+        <div class="arrow-col">→</div>
+        <div class="reply-col">
+          <div>
+            <div class="handle"><span style="color:#ff2446;">▶</span> @TechCreatorVlogs</div>
+            <div class="msg-txt">${sample.replies[AppState.tone]}</div>
+          </div>
+        </div>
+        <div class="status-col">
+          <span class="posted-tag">✔ Posted</span>
+          <span class="ago-txt">Just now</span>
+        </div>
+      `;
+      stack.prepend(el);
+      if (stack.children.length > 4) stack.removeChild(stack.children[2]);
+      showToast('✨ AI Reply posted (-1 credit)');
+    }
+
+    function setCurrency(curr) {
+      AppState.currency = curr;
+      document.getElementById('btnUSD').classList.toggle('active', curr === 'USD');
+      document.getElementById('btnINR').classList.toggle('active', curr === 'INR');
+
+      document.querySelectorAll('.p-amount').forEach(el => {
+        const val = curr === 'USD' ? el.dataset.usd : el.dataset.inr;
+        const suffix = el.querySelector('span').outerHTML;
+        el.innerHTML = val + suffix;
+      });
+    }
+
+    function toggleFaq(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeBg(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openCheckout(name, usd, inr, credits) {
+      document.getElementById('chkTitle').textContent = 'Claim ' + name;
+      document.getElementById('chkSub').textContent = credits + ' • Instant Activation';
+      document.getElementById('chkInr').textContent = inr;
+      document.getElementById('chkUsd').textContent = usd;
+      openModal('checkoutModal');
+    }
+
+    // Clean Client API Endpoints (Backend wiring happens in Step 2)
+    function handleChannelConnect() {
+      closeModal('oauthModal');
+      // Wire to: window.location.href = '/api/connect';
+      showToast('Redirecting to secure channel connection...');
+    }
+
+    function syncPreference(item) {
+      // Wire to: fetch('/api/settings', { method: 'POST', ... })
+      showToast('Saved: ' + item);
+    }
+
+    function handleCheckout(region) {
+      closeModal('checkoutModal');
+      // Wire to: fetch('/api/checkout?region=' + region)
+      showToast('Opening secure ' + region + ' checkout...');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+  </script>
+</body>
+</html>
