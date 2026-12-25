@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — AutoReplier.AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05060f;
+      --card: rgba(14, 17, 38, 0.88);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --dim: #94a3b8;
+      --red: #ff2446;
+      --purple: #a855f7;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding-bottom: 60px;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 36, 70, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.15), transparent 40%);
+    }
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 8, 19, 0.85);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      text-decoration: none;
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+    .brand span { color: var(--red); }
+    .back-btn {
+      text-decoration: none;
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+    .back-btn:hover { border-color: var(--purple); color: #fff; }
+    .wrap { max-width: 760px; margin: 36px auto 0; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.3rem); margin-bottom: 8px; }
+    p { font-size: 0.94rem; color: var(--muted); margin-bottom: 16px; }
+    .info-grid { display: grid; gap: 14px; margin-top: 22px; }
+    .info-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .info-label { font-size: 0.78rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .info-val { font-size: 0.98rem; color: #fff; font-weight: 600; }
+    a { color: #93c5fd; text-decoration: none; }
+    @media (max-width: 600px) { .card { padding: 24px 18px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">AutoReplier<span>.AI</span></a>
+      <a href="/" class="back-btn">← Back to Home</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="card">
+      <h1>Contact Support</h1>
+      <p>
+        Need help connecting your YouTube channel, upgrading credits, or requesting a refund? Reach out to our support team and we will respond within 24 hours.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-label">Support Email</div>
+          <div class="info-val"><a href="mailto:autoreplierai.support@gmail.com">autoreplierai.support@gmail.com</a></div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Service / Product</div>
+          <div class="info-val">AutoReplier.AI — Automated YouTube Comment Management SaaS</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Operating Location</div>
+          <div class="info-val">Rajim, District Gariaband, Chhattisgarh, India (493885)</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Support Hours</div>
+          <div class="info-val">Monday – Saturday, 10:00 AM – 7:00 PM IST</div>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
