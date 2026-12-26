@@ -2705,7 +2705,114 @@
     }
 
     window.addEventListener('DOMContentLoaded', hydrateLiveAccount);
+    // ================= DUAL PAYMENT ENGINE (INDIA CASHFREE + GLOBAL DODO) =================
+    let billingRegion = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').includes('Kolkata') ? 'IN' : 'GLOBAL';
+
+    function setBillingRegion(region) {
+      billingRegion = region;
+      const inrBtn = document.getElementById('currInrBtn');
+      const usdBtn = document.getElementById('currUsdBtn');
+      if (inrBtn && usdBtn) {
+        inrBtn.style.background = region === 'IN' ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.05)';
+        inrBtn.style.color = region === 'IN' ? '#fff' : '#cbd5e1';
+        usdBtn.style.background = region === 'GLOBAL' ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.05)';
+        usdBtn.style.color = region === 'GLOBAL' ? '#fff' : '#cbd5e1';
+      }
+      const pStarter = document.getElementById('priceStarter');
+      const pPro = document.getElementById('pricePro');
+      if (pStarter) pStarter.innerHTML = region === 'IN' ? '₹149 <small>/pack</small>' : '$5 <small>/pack</small>';
+      if (pPro) pPro.innerHTML = region === 'IN' ? '₹399 <small>/pack</small>' : '$12 <small>/pack</small>';
+    }
+
+    async function startCheckout(planId) {
+      showToast(billingRegion === 'IN' ? 'Opening UPI Checkout...' : 'Opening Global Checkout...');
+
+      const endpoint = billingRegion === 'IN' ? '/api/create-cashfree-order' : '/api/create-dodo-checkout';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ planId }),
+        });
+        const data = await res.json();
+
+        if (res.status === 401 || data.error === 'LOGIN_REQUIRED') {
+          showToast('Please connect your YouTube channel first!');
+          setTimeout(() => handleChannelConnect(), 900);
+          return;
+        }
+
+        if (!res.ok) {
+          showToast(data.error || 'Could not start checkout. Try again.');
+          return;
+        }
+
+        if (billingRegion === 'IN') {
+          if (typeof Cashfree !== 'function') {
+            showToast('Payment SDK still loading, please retry.');
+            return;
+          }
+          const cashfree = Cashfree({ mode: data.mode || 'production' });
+          cashfree.checkout({
+            paymentSessionId: data.paymentSessionId,
+            redirectTarget: '_self',
+          });
+        } else if (data.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+        }
+      } catch (err) {
+        console.error('Checkout error:', err);
+        showToast('Network error starting checkout.');
+      }
+    }
+
+    async function checkPaymentReturn() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('payment') !== 'check') return;
+
+      const provider = params.get('provider');
+      const orderId = params.get('order_id');
+      const paymentId = params.get('payment_id');
+
+      // Clean URL immediately
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (!provider || (!orderId && !paymentId)) return;
+      showToast('Verifying your payment & adding credits...');
+
+      try {
+        const res = await fetch('/api/verify-payment', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, orderId, paymentId }),
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          showToast(
+            data.alreadyProcessed
+              ? '✅ Credits already added to your account!'
+              : `🎉 Payment successful! +${data.creditsAdded} credits added!`
+          );
+          setTimeout(() => window.location.reload(), 1600);
+        } else {
+          showToast('Payment pending or not completed yet.');
+        }
+      } catch (e) {
+        console.error('Verify return error:', e);
+      }
+    }
+
+    // Auto-detect India vs Global & check payment return on load
+    document.addEventListener('DOMContentLoaded', () => {
+      setBillingRegion(billingRegion);
+      checkPaymentReturn();
+    });
+
   </script>
+  
 
 </body>
 </html>
