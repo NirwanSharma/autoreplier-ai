@@ -2734,8 +2734,42 @@
       if (pPro) pPro.innerHTML = billingRegion === 'IN' ? '₹399 <small>/pack</small>' : '$12 <small>/pack</small>';
     };
 
+    let pendingCashfreePlan = null;
+
+    window.closePhoneModal = function() {
+      const modal = document.getElementById('cfPhoneModal');
+      if (modal) modal.style.display = 'none';
+      pendingCashfreePlan = null;
+    };
+
+    window.confirmCashfreePhone = async function() {
+      const input = document.getElementById('cfPhoneInput');
+      const phone = (input ? input.value : '').replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        showToast('Please enter a valid 10-digit mobile number.');
+        return;
+      }
+      localStorage.setItem('ar_user_phone', phone);
+      const planId = pendingCashfreePlan;
+      window.closePhoneModal();
+      await runCheckoutRequest(planId, 'IN', phone);
+    };
+
     window.startCheckout = async function(planId, forcedRegion) {
       const region = forcedRegion || billingRegion;
+      if (region === 'IN') {
+        pendingCashfreePlan = planId;
+        const modal = document.getElementById('cfPhoneModal');
+        const input = document.getElementById('cfPhoneInput');
+        if (input) input.value = localStorage.getItem('ar_user_phone') || '';
+        if (modal) modal.style.display = 'flex';
+        if (input) setTimeout(() => input.focus(), 100);
+        return;
+      }
+      await runCheckoutRequest(planId, 'GLOBAL', null);
+    };
+
+    async function runCheckoutRequest(planId, region, phone) {
       const isIndia = region === 'IN';
       showToast(isIndia ? 'Opening Cashfree UPI Checkout...' : 'Opening Dodo Global Checkout...');
 
@@ -2745,7 +2779,7 @@
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ planId }),
+          body: JSON.stringify(isIndia ? { planId, phone } : { planId }),
         });
         const data = await res.json();
 
@@ -2777,7 +2811,8 @@
         console.error('Checkout error:', err);
         showToast('Network error starting checkout.');
       }
-    };
+    }
+
 
     async function checkPaymentReturn() {
       const params = new URLSearchParams(window.location.search);
