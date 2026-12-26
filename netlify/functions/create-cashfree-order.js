@@ -12,10 +12,11 @@ exports.handler = async (event) => {
     return { statusCode: 401, body: JSON.stringify({ error: "LOGIN_REQUIRED" }) };
   }
 
-  let planId;
+  let planId, rawPhone;
   try {
     const body = JSON.parse(event.body || "{}");
     planId = body.planId;
+    rawPhone = body.phone;
   } catch {
     return { statusCode: 400, body: JSON.stringify({ error: "Invalid JSON" }) };
   }
@@ -27,11 +28,24 @@ exports.handler = async (event) => {
 
   try {
     const db = getDb();
-    const userDoc = await db.collection("users").doc(channelId).get();
+    const userRef = db.collection("users").doc(channelId);
+    const userDoc = await userRef.get();
     if (!userDoc.exists) {
       return { statusCode: 404, body: JSON.stringify({ error: "Channel not found" }) };
     }
     const user = userDoc.data();
+
+    const cleanPhone = String(rawPhone || user.phone || "").replace(/\D/g, "").slice(-10);
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: "Valid 10-digit Indian mobile number required" }),
+      };
+    }
+
+    if (cleanPhone !== user.phone) {
+      await userRef.update({ phone: cleanPhone });
+    }
 
     const siteUrl = (process.env.SITE_URL || "https://autoreplierai.netlify.app").replace(/\/$/, "");
     const shortRand = crypto.randomBytes(4).toString("hex");
@@ -53,7 +67,7 @@ exports.handler = async (event) => {
         customer_details: {
           customer_id: safeCustomerId,
           customer_email: user.email || "creator@autoreplier.ai",
-          customer_phone: "9999999999",
+          customer_phone: cleanPhone,
           customer_name: (user.channel_title || "YouTube Creator").slice(0, 50),
         },
         order_meta: {
