@@ -2706,28 +2706,40 @@
 
     window.addEventListener('DOMContentLoaded', hydrateLiveAccount);
     // ================= DUAL PAYMENT ENGINE (INDIA CASHFREE + GLOBAL DODO) =================
-    let billingRegion = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').includes('Kolkata') ? 'IN' : 'GLOBAL';
+    function detectIndia() {
+      try {
+        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+        if (tz.includes('kolkata') || tz.includes('calcutta') || tz.includes('india')) return true;
+        // IST hamesha UTC+5:30 (-330 minutes) hota hai
+        if (new Date().getTimezoneOffset() === -330) return true;
+      } catch (e) {}
+      return false;
+    }
 
-    function setBillingRegion(region) {
-      billingRegion = region;
+    let billingRegion = detectIndia() ? 'IN' : 'GLOBAL';
+
+    window.setBillingRegion = function(region) {
+      billingRegion = region === 'IN' ? 'IN' : 'GLOBAL';
       const inrBtn = document.getElementById('currInrBtn');
       const usdBtn = document.getElementById('currUsdBtn');
       if (inrBtn && usdBtn) {
-        inrBtn.style.background = region === 'IN' ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.05)';
-        inrBtn.style.color = region === 'IN' ? '#fff' : '#cbd5e1';
-        usdBtn.style.background = region === 'GLOBAL' ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.05)';
-        usdBtn.style.color = region === 'GLOBAL' ? '#fff' : '#cbd5e1';
+        inrBtn.style.background = billingRegion === 'IN' ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.05)';
+        inrBtn.style.color = billingRegion === 'IN' ? '#fff' : '#cbd5e1';
+        usdBtn.style.background = billingRegion === 'GLOBAL' ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.05)';
+        usdBtn.style.color = billingRegion === 'GLOBAL' ? '#fff' : '#cbd5e1';
       }
       const pStarter = document.getElementById('priceStarter');
       const pPro = document.getElementById('pricePro');
-      if (pStarter) pStarter.innerHTML = region === 'IN' ? '₹149 <small>/pack</small>' : '$5 <small>/pack</small>';
-      if (pPro) pPro.innerHTML = region === 'IN' ? '₹399 <small>/pack</small>' : '$12 <small>/pack</small>';
-    }
+      if (pStarter) pStarter.innerHTML = billingRegion === 'IN' ? '₹149 <small>/pack</small>' : '$5 <small>/pack</small>';
+      if (pPro) pPro.innerHTML = billingRegion === 'IN' ? '₹399 <small>/pack</small>' : '$12 <small>/pack</small>';
+    };
 
-    async function startCheckout(planId) {
-      showToast(billingRegion === 'IN' ? 'Opening UPI Checkout...' : 'Opening Global Checkout...');
+    window.startCheckout = async function(planId, forcedRegion) {
+      const region = forcedRegion || billingRegion;
+      const isIndia = region === 'IN';
+      showToast(isIndia ? 'Opening Cashfree UPI Checkout...' : 'Opening Dodo Global Checkout...');
 
-      const endpoint = billingRegion === 'IN' ? '/api/create-cashfree-order' : '/api/create-dodo-checkout';
+      const endpoint = isIndia ? '/api/create-cashfree-order' : '/api/create-dodo-checkout';
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -2748,9 +2760,9 @@
           return;
         }
 
-        if (billingRegion === 'IN') {
+        if (isIndia) {
           if (typeof Cashfree !== 'function') {
-            showToast('Payment SDK still loading, please retry.');
+            showToast('Cashfree SDK load nahi hua, page refresh karein.');
             return;
           }
           const cashfree = Cashfree({ mode: data.mode || 'production' });
@@ -2765,7 +2777,7 @@
         console.error('Checkout error:', err);
         showToast('Network error starting checkout.');
       }
-    }
+    };
 
     async function checkPaymentReturn() {
       const params = new URLSearchParams(window.location.search);
@@ -2775,7 +2787,6 @@
       const orderId = params.get('order_id');
       const paymentId = params.get('payment_id');
 
-      // Clean URL immediately
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!provider || (!orderId && !paymentId)) return;
@@ -2804,6 +2815,18 @@
         console.error('Verify return error:', e);
       }
     }
+
+    function initPayments() {
+      window.setBillingRegion(billingRegion);
+      checkPaymentReturn();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPayments);
+    } else {
+      initPayments();
+    }
+
 
     // Auto-detect India vs Global & check payment return on load
     document.addEventListener('DOMContentLoaded', () => {
