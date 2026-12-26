@@ -30,3 +30,28 @@
   from = "/api/logout"
   to = "/.netlify/functions/logout"
   status = 200
+[[redirects]]
+  from = "/api/create-cashfree-order"
+  to = "/.netlify/functions/create-cashfree-order"
+  status = 200
+
+[[redirects]]
+  from = "/api/create-dodo-checkout"
+  to = "/.netlify/functions/create-dodo-checkout"
+  status = 200
+
+[[redirects]]
+  from = "/api/verify-payment"
+  to = "/.netlify/functions/verify-payment"
+  status = 200
+
+[[redirects]]
+  from = "/api/webhook-cashfree"
+  to = "/.netlify/functions/webhook-cashfree"
+  status = 200
+
+[[redirects]]
+  from = "/api/webhook-dodo"
+  to = "/.netlify/functions/webhook-dodo"
+  status = 200
+ 
